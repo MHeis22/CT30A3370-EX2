@@ -1,5 +1,6 @@
 //
 // Author: Manu Heiskanen
+// Date: 19.11.2026
 //
 
 // Source for strstr: https://stackoverflow.com/questions/12784766/check-substring-exists-in-a-string-in-c

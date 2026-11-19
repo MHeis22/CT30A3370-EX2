@@ -1,5 +1,6 @@
 //
 // Author: Manu Heiskanen
+// Date: 19.11.2026
 //
 
 #include <stdio.h>
@@ -7,8 +8,10 @@
 
 int read_and_print_file (FILE* file) {
     char buffer[4096];
+
     while (fgets(buffer, sizeof(buffer), file) != NULL)
-    printf("%s", buffer);
+        printf("%s", buffer);
+
     return 0;
 }
 
