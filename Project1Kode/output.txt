@@ -1,0 +1,6 @@
+auto
+lentokone
+järjestelmä
+kissa
+kukka
+kello
