@@ -12,12 +12,12 @@ void readAndZipFile (int argc, char *argv[]) {
         FILE *file;
         file = fopen(argv[fileCounter], "r");
         if (file == NULL) {
-            printf(stderr, "error: cannot open file '%s'\n", argv[fileCounter]);
+            fprintf(stderr, "error: cannot open file '%s'\n", argv[fileCounter]);
             exit(1);
         }
 
         while((ch = getc(file)) != EOF) {                           //https://www.tutorialspoint.com/c_standard_library/c_function_getc.htm
-            if (counter = 0) {
+            if (counter == 0) {
                 temp = ch;
                 counter = 1;                                         //counter for characters
             }
