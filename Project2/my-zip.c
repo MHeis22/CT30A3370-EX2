@@ -8,7 +8,7 @@ void readAndZipFile (int argc, char *argv[]) {
     int counter = 0;
     int fileCounter = 1;
 
-    while (fileCounter < argc) {
+    while (fileCounter < argc) {                                    //while loop continues until all given files have red
         FILE *file;
         file = fopen(argv[fileCounter], "r");
         if (file == NULL) {
@@ -34,7 +34,7 @@ void readAndZipFile (int argc, char *argv[]) {
             }
         }
         fclose(file);
-        fileCounter++;
+        fileCounter++;                                              //counter for files
     }
 
     if (counter > 0) {
@@ -45,7 +45,7 @@ void readAndZipFile (int argc, char *argv[]) {
 }
 
 int main (int argc, char *argv[]) {
-    if (argc < 2) {
+    if (argc < 2) {                                                 //if less than 2 command lines argument have given
         printf("my-zip: file1 [file2 ...]\n");
         exit(1);
     }
