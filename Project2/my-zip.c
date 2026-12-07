@@ -1,3 +1,6 @@
+// 7.12.2026
+// Konsta Saarilehto
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
