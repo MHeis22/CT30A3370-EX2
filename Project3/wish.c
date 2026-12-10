@@ -6,6 +6,8 @@
 #include <string.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <unistd.h>
+#include <sys/wait.h>
 
 // Still at least missing a function which calls functions
 
@@ -54,8 +56,31 @@ int prompt_and_read_input (FILE* file, char* entries[]) {
     }
 }
 
+int process(char* entries[]) {
+    char path[256];
+    snprintf(path, sizeof(path), "/bin/%s", entries[0]);                //https://www.geeksforgeeks.org/c/snprintf-c-library/
+
+    if (access(path, X_OK) != 0) {                                      //if user calls function that doesn't exist user get the error message
+        char error_message[30] = "An error has occurred\n";
+        write(STDERR_FILENO, error_message, strlen(error_message));
+        return -1;
+    }
+
+    pid_t p = fork();                                                   //https://www.geeksforgeeks.org/c/fork-system-call/
+
+    if (p < 0){
+        char error_message[30] = "An error has occurred\n";
+        write(STDERR_FILENO, error_message, strlen(error_message));
+        return -1;
+    }
+
+    else if (p == 0) {
+        execv(path, entries[0]);                                        //https://www.geeksforgeeks.org/c/exec-family-of-functions-in-c/
+    }
+}
+
 int main() {
     char* entries[128];
     prompt_and_read_input(stdin, entries);
-    return 0;
+    exit(1);
 }
