@@ -1,6 +1,6 @@
 //
-// Author: Manu Heiskanen
-// Date: 19.11.2026
+// Author: Manu Heiskanen, Konsta Saarilehto
+// Date created: 19.11.2026
 //
 
 #include <string.h>
@@ -8,6 +8,10 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <sys/wait.h>
+
+#define ARRAY_LENGTH 128
+
+int process(char* entries[]);
 
 // Still at least missing a function which calls functions
 
@@ -20,12 +24,22 @@ int get_input(char* string, char* entries[]) {
     size_t count = 0;
     char* entry = NULL;
     char* last_comma = 0;
-    char* delim = " ";
+    char* delim = " \t";
     int i = 0;
     while ((entry = strsep(&string, delim)) != NULL) {
+        if (*entry == '\0') {
+            continue;
+        }
+        // Dont iterate over the length of the array (with NULL as last entry)
+        if (i >= ARRAY_LENGTH -1) {
+            break;
+        }
         entries[i] = entry;
         i++;
     }
+
+    // Last entry of entries is NULL
+    entries[i] = NULL;
     return i;
 }
 
@@ -44,7 +58,7 @@ int prompt_and_read_input (FILE* file, char* entries[]) {
         }
         buffer[strcspn(buffer, "\n")] = '\0';
 
-        // entries is an array of " " separated substrings of buffer
+        // entries is an array of buffer substrings separated by " "
         // argc is the count of arguments
         int argc = get_input(buffer, entries);
 
@@ -52,6 +66,10 @@ int prompt_and_read_input (FILE* file, char* entries[]) {
         if (argc!=0 && (strcmp(entries[0],"exit") == 0)) {
             free(buffer);
             exit (0);
+        }
+
+        if (argc != 0) {
+            process(entries);
         }
     }
 }
@@ -75,12 +93,15 @@ int process(char* entries[]) {
     }
 
     else if (p == 0) {
-        execv(path, entries[0]);                                        //https://www.geeksforgeeks.org/c/exec-family-of-functions-in-c/
+        execv(path, entries);                                        //https://www.geeksforgeeks.org/c/exec-family-of-functions-in-c/
     }
+
+    waitpid(p, NULL, 0);
+    return 0;
 }
 
 int main() {
-    char* entries[128];
+    char* entries[ARRAY_LENGTH];
     prompt_and_read_input(stdin, entries);
     exit(1);
 }
