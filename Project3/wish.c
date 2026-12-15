@@ -43,6 +43,56 @@ int get_input(char* string, char* entries[]) {
     return i;
 }
 
+int handle_builtin(char* entries[], int argc) {                         //https://www.geeksforgeeks.org/c/making-linux-shell-c/
+    if (strcmp(entries[0], "exit") == 0) {
+        if (argc > 1) {
+            char err[] = "An error has occurred\n";
+            write(STDERR_FILENO, err, strlen(err));
+            return 1;
+        }
+        exit(0);
+    }
+
+    if (strcmp(entries[0], "cd") == 0) {
+        if (argc != 2 || chdir(entries[1]) != 0) {
+            char err[] = "An error has occurred\n";
+            write(STDERR_FILENO, err, strlen(err));
+        }
+        return 1;
+    }
+
+    return 0;
+}
+
+int process(char* entries[]) {
+    char path[256];
+    snprintf(path, sizeof(path), "/bin/%s", entries[0]);                //this reads what command user has been written https://www.geeksforgeeks.org/c/snprintf-c-library/
+
+    if (access(path, X_OK) != 0) {                                      //if user calls function that doesn't exist user get the error message
+        char error_message[30] = "An error has occurred\n";
+        write(STDERR_FILENO, error_message, strlen(error_message));
+        return -1;
+    }
+
+    pid_t p = fork();                                                   //https://www.geeksforgeeks.org/c/fork-system-call/
+
+    if (p < 0){                                                         //this checks if process creation failed and send the error message
+        char error_message[30] = "An error has occurred\n";
+        write(STDERR_FILENO, error_message, strlen(error_message));
+        return -1;
+    }
+
+    else if (p == 0) {
+        execv(path, entries);                                        //https://www.geeksforgeeks.org/c/exec-family-of-functions-in-c/
+        exit(1);
+    }
+
+    else {
+        waitpid(p, NULL, 0);                                        //wait for the child process finish
+    }
+    return 0;
+}
+
 
 int prompt_and_read_input (FILE* file, char* entries[]) {
     char *buffer = NULL;
@@ -58,50 +108,25 @@ int prompt_and_read_input (FILE* file, char* entries[]) {
         }
         buffer[strcspn(buffer, "\n")] = '\0';
 
-        // entries is an array of buffer substrings separated by " "
+        // entries is an array of " " separated substrings of buffer
         // argc is the count of arguments
         int argc = get_input(buffer, entries);
 
         // if an argument is passed and it is exit, exit from wish
-        if (argc!=0 && (strcmp(entries[0],"exit") == 0)) {
-            free(buffer);
-            exit (0);
-        }
 
-        if (argc != 0) {
-            process(entries);
+        if (argc > 0) {
+            if (!handle_builtin(entries, argc)) {
+                process(entries);
+            }
         }
     }
-}
 
-int process(char* entries[]) {
-    char path[256];
-    snprintf(path, sizeof(path), "/bin/%s", entries[0]);                //https://www.geeksforgeeks.org/c/snprintf-c-library/
-
-    if (access(path, X_OK) != 0) {                                      //if user calls function that doesn't exist user get the error message
-        char error_message[30] = "An error has occurred\n";
-        write(STDERR_FILENO, error_message, strlen(error_message));
-        return -1;
-    }
-
-    pid_t p = fork();                                                   //https://www.geeksforgeeks.org/c/fork-system-call/
-
-    if (p < 0){
-        char error_message[30] = "An error has occurred\n";
-        write(STDERR_FILENO, error_message, strlen(error_message));
-        return -1;
-    }
-
-    else if (p == 0) {
-        execv(path, entries);                                        //https://www.geeksforgeeks.org/c/exec-family-of-functions-in-c/
-    }
-
-    waitpid(p, NULL, 0);
     return 0;
 }
+
 
 int main() {
     char* entries[ARRAY_LENGTH];
     prompt_and_read_input(stdin, entries);
-    exit(1);
+    return 0;
 }
