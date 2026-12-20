@@ -19,11 +19,14 @@ int read_and_print_file (FILE* file, char* word) {
 
     while (1) {
         chars = getline(&buffer, &bufsize, file);
+
+        // Check if ran out of file
         if (chars == -1) {
             free(buffer);
             return 0;
         }
 
+        // Print the lines with "word" in them
         else if (strstr(buffer, word) != NULL) {
             printf("%s", buffer);
         }
@@ -32,12 +35,14 @@ int read_and_print_file (FILE* file, char* word) {
 
 // Source used for command line arguments: https://www.geeksforgeeks.org/cpp/command-line-arguments-in-c-cpp/
 int main (int argc, char *argv[]) {
+
+    // If only giving a search term
     if (argc == 1) {
         printf("my-grep: searchterm [file ...]\n");
         exit(1);
     }
 
-    // If no file passed
+    // If no file passed, grep for direct user input
     if (argc == 2) {
         read_and_print_file(stdin, argv[1]);
         return 0;
@@ -48,7 +53,7 @@ int main (int argc, char *argv[]) {
         exit(0);
     }
 
-    // make a for loop which calls read_and_print_file
+    // A for loop which calls read_and_print_file
     // for each argv file name
 
     for (int i = 2; i < argc; i++) {
@@ -61,6 +66,7 @@ int main (int argc, char *argv[]) {
         }
 
         read_and_print_file(file, argv[1]);
+
         fclose(file);
     }
 

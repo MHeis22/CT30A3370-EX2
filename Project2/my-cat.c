@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+// Prints the contents of a file, unmodified.
 int read_and_print_file (FILE* file) {
     char buffer[4096];
 
@@ -21,7 +22,7 @@ int main (int argc, char *argv[]) {
         return 0;
     }
 
-    // make a for loop which calls read_and_print_file
+    // A for loop which calls read_and_print_file
     // for each argv file name
 
     for (int i = 1; i < argc; i++) {
