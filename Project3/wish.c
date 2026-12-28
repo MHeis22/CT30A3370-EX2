@@ -15,15 +15,12 @@ int process(char* entries[]);
 
 // Still at least missing a function which calls functions
 
-// Need to split buffer (the input) to argv and argc.
+// Fills the string input into the entries by splitting for any whitespace or tab.
 // Source used for that: https://stackoverflow.com/questions/9210528/split-string-with-delimiters-in-c
 // and https://c-for-dummies.com/blog/?p=1769
 // need to also support characters such as &
 int get_input(char* string, char* entries[]) {
-    char** result = 0;
-    size_t count = 0;
     char* entry = NULL;
-    char* last_comma = 0;
     char* delim = " \t";
     int i = 0;
     while ((entry = strsep(&string, delim)) != NULL) {
@@ -43,13 +40,16 @@ int get_input(char* string, char* entries[]) {
     return i;
 }
 
-int handle_builtin(char* entries[], int argc) {                         //https://www.geeksforgeeks.org/c/making-linux-shell-c/
+//https://www.geeksforgeeks.org/c/making-linux-shell-c/
+int handle_builtin(char* entries[], int argc) {
+    // if an argument is passed and it is exit, exit from wish
     if (strcmp(entries[0], "exit") == 0) {
-        if (argc > 1) {
-            char err[] = "An error has occurred\n";
-            write(STDERR_FILENO, err, strlen(err));
-            return 1;
-        }
+        // The commented out part is wrong based on instructions.
+        // if (argc > 1) {
+        //     char err[] = "An error has occurred\n";
+        //     write(STDERR_FILENO, err, strlen(err));
+        //     return 1;
+        // }
         exit(0);
     }
 
@@ -93,7 +93,7 @@ int process(char* entries[]) {
     return 0;
 }
 
-
+// Prompts the user for a command and gets the users input and transfers it to be parsed.
 int prompt_and_read_input (FILE* file, char* entries[]) {
     char *buffer = NULL;
     size_t bufsize = 0;
@@ -106,13 +106,13 @@ int prompt_and_read_input (FILE* file, char* entries[]) {
             free(buffer);
             return 0;
         }
+        
         buffer[strcspn(buffer, "\n")] = '\0';
 
-        // entries is an array of " " separated substrings of buffer
+        // entries is an array of words of the buffer which have been separated
+        // by spaces or a tab
         // argc is the count of arguments
         int argc = get_input(buffer, entries);
-
-        // if an argument is passed and it is exit, exit from wish
 
         if (argc > 0) {
             if (!handle_builtin(entries, argc)) {
