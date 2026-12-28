@@ -12,6 +12,12 @@ My-grep is a very similar program to my-cat, as it uses some of the same code bl
 There should be no memory-leaks or issues for long files.
 
 my-zip.c - Konsta Saarilehto
+The main goal was to create program that compresses text file (aaaabbbb) into binary format using run-length encoding, where each sequence of identical characters is stored as a 4-byte integer followed by a 1-byte character.The program has two functions readAndZipFile and main. readAndZipFile function while loop works until every file has been read. Function counts characters amount by using counter variable and when the character changes the counter becomes zero and counting starts over and the character before is printed to the terminal. The printing is implemented by using fwrite which prints results as a 4-byte form.
+
+The main function checks that more than one command-line arguments are given and if not the program prints hint and closes the program.
 
 
 my-unzip.c - Konsta Saarilehto
+The my-unzip is very simple and it has reversed function than my-zip program. The program has two functions readAndUnzipFile and main. The readAndUnzipFile uses while loop same way as my-zip program readAndZipFile function. Then it reads the character count and the character from the file using fread and prints each character the specified number of times. 
+
+The main function checks that more than one command-line arguments are given and if not the program prints hint and closes the program.
